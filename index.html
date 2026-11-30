@@ -1,105 +1,203 @@
 <!DOCTYPE html>
-<html>
+<html lang="nb">
 <head>
-<title>GangePrøver</title>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gangeprøver – øv på gangetabellen gratis | reichenberg.no</title>
+<meta name="description" content="Gratis gangeprøve på nett for barn. Øv på gangetabellen (2- til 9-gangen) med tidtaker, velg antall oppgaver og minutter, og se resultatet med en gang.">
+<meta name="keywords" content="gangeprøve, gangetabellen, gangetabell, ganging, matte, multiplikasjon, øve, barn, skole, barneskole">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://reichenberg.no/gangeprover/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Gangeprøver – øv på gangetabellen">
+<meta property="og:description" content="Gratis gangeprøve med tidtaker. Velg antall oppgaver og minutter.">
+<meta property="og:url" content="https://reichenberg.no/gangeprover/">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Gangeprøver",
+    "url": "https://reichenberg.no/gangeprover/",
+    "description": "Gratis gangeprøve på nett. Øv på gangetabellen med tidtaker.",
+    "inLanguage": "nb",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "educationalLevel": "Barneskole",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NOK" }
+}
+</script>
 <style>
+    * {
+        box-sizing: border-box;
+    }
+    body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        font-size: 16px;
+        color: #222;
+    }
     button {
         touch-action: manipulation;
         min-width: 44px;
         min-height: 44px;
         cursor: pointer;
-    }
-    td {
         font-size: 1em;
-        padding: 10px;
-        display: inline-block;
-        width: 120px;
-        
+        border: solid 1px #999;
+        border-radius: 12px;
+        background: #f0f0f0;
+        padding: 0 14px;
     }
-    div {
-        width: 100%;
-        height: 100%;
+    button:hover {
+        background: #e2e2e2;
     }
-    input  {
-        width: 30px;
+    button:disabled {
+        cursor: default;
+        opacity: 0.5;
     }
-    .timer-result-div{
-        padding: 10px;
-        width: 250px;
-        height: auto;
-        position: absolute;
-        top: 50px;
-        right: 0;
+    .stepper button {
+        border-radius: 50%;
+        padding: 0;
     }
     #timer {
-        border: solid 1px grey;
-        padding: 10px;
-        width: 200px;
-        height: 2rem;
-        text-align: center;
-        margin-left: auto;
+        border-radius: 12px;
     }
-    .results {
-        height: 200px;
-        padding: 10px;
+    #menu {
+        border-radius: 12px;
+    }
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        background: white;
+        border-bottom: solid 1px #ccc;
+    }
+    #timer {
+        margin-left: auto;
+        min-width: 70px;
+        padding: 8px 10px;
+        border: solid 1px grey;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    #timer:empty {
         display: none;
     }
-    #right-result {
-        padding-top: 10px;
-        padding-left: 10px;
-        color: green;
-        height: auto;
-    }
-    #wrong-result {
-        padding-top: 10px;
-        padding-left: 10px;
-        color: red;
-        height: auto;
-    }
-    #ros {
-        padding-top: 10px;
-        padding-left: 10px;
-
-    }
     #menu-container {
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: auto;
-        height: auto;
-        padding: 10px;
-        text-align: right;
-        z-index: 10;
+        position: relative;
+    }
+    #Start, #Check {
+        flex: none;
     }
     #menu-btn {
         font-size: 1.5em;
-        cursor: pointer;
+        line-height: 1;
+    }
+    #timer:empty + #menu-container {
+        margin-left: auto;
     }
     #menu {
         display: none;
-        width: auto;
-        height: auto;
-        border: solid 1px grey;
-        padding: 10px;
-        margin: 5px 0;
         position: absolute;
-        right: 10px;
-        white-space: nowrap;
+        right: 0;
+        top: calc(100% + 5px);
+        padding: 10px;
+        border: solid 1px grey;
         background: white;
+        white-space: nowrap;
+    }
+    .menu-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 5px 0;
     }
     .stepper button {
         font-size: 1.2em;
     }
-    .menu-row {
-        width: auto;
-        height: auto;
-        margin: 5px 0;
-    }
     .stepper-value {
         display: inline-block;
-        width: 30px;
+        width: 2.5em;
         text-align: center;
+    }
+    main {
+        padding: 10px;
+    }
+    h1 {
+        font-size: 1.5em;
+        margin: 0 0 5px;
+    }
+    .intro {
+        margin: 0 0 10px;
+        color: #555;
+    }
+    .results {
+        display: none;
+        margin-bottom: 10px;
+        padding: 10px;
+        border: solid 1px #ccc;
+    }
+    .results.show {
+        display: block;
+    }
+    #right-result {
+        color: green;
+    }
+    #wrong-result {
+        color: red;
+    }
+    #right-result, #wrong-result, #ros {
+        padding-top: 5px;
+    }
+    @media (min-width: 600px) {
+        .results {
+            display: none;
+            gap: 20px;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .results.show {
+            display: flex;
+        }
+        #right-result, #wrong-result, #ros {
+            padding-top: 0;
+        }
+    }
+    #demo, #demo tbody {
+        display: block;
+    }
+    #demo tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 8px;
+    }
+    #demo tr {
+        display: contents;
+    }
+    #demo td {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px;
+        white-space: nowrap;
+    }
+    #demo input {
+        width: 3em;
+        font-size: 16px;
+        padding: 4px;
+    }
+    #demo td span {
+        display: inline-block;
+        min-width: 4.5em;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
     }
 </style>
 <script>
@@ -111,7 +209,7 @@
     var minMinutes = 1;
     var maxMinutes = 60;
     var minExercises = 5;
-    var maxExercises = 70;
+    var maxExercises = 80;
     var exercisesStep = 5;
 
 function ToggleMenu() {
@@ -154,6 +252,8 @@ function CreateMultiplication() {
 
         var input = document.createElement("input");
         input.type = "text";
+        input.inputMode = "numeric";
+        input.autocomplete = "off";
 
         var listEl = list.at(l);
         input.id = listEl.id;
@@ -181,7 +281,7 @@ function CheckAndResetTable() {
     document.getElementById('right-result').innerHTML = '';
     document.getElementById('wrong-result').innerHTML = '';
     document.getElementById('ros').innerHTML = "";
-    document.getElementsByClassName("results")[0].style.display = 'none';
+    document.getElementsByClassName("results")[0].classList.remove('show');
     if (isTimerActive) {
         clearInterval(timer);
         isTimerActive = false;
@@ -204,7 +304,7 @@ function Shuffle(array) {
 }
 
 function createTabelWithEquations() {
-    var min =  2, max = 8;
+    var min =  2, max = 9;
     var listWithEq = [];
     for (let i = min; i <= max; i++) {
         for (let j = 1; j <= 10; j++) { 
@@ -235,7 +335,7 @@ function CheckResult() {
             wrong++;
         }
     }
-    document.getElementsByClassName("results")[0].style.display = 'block';
+    document.getElementsByClassName("results")[0].classList.add('show');
     document.getElementById('right-result').innerHTML = 'Riktig = '+ right;
     document.getElementById('wrong-result').innerHTML = 'Ikke riktig = '+ wrong;
     var ros; 
@@ -251,6 +351,7 @@ function CheckResult() {
     document.getElementById('ros').innerHTML = ros;
     document.getElementById('ros').style.color = "#" + randomColor;
     DisableInputs();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     isTimerActive = false;
 }
@@ -328,52 +429,55 @@ function StartTimer() {
 }
 
 function displayTimerLeft(timeleft) {
-    document.getElementById('timer').innerHTML = parseInt(timeleft / 60) + ':' + timeleft % 60;
+    var secs = timeleft % 60;
+    document.getElementById('timer').innerHTML = parseInt(timeleft / 60) + ':' + (secs < 10 ? '0' : '') + secs;
 }
 
 </script>
 
 </head>
-<body >
+<body>
+<header>
+    <button id = 'Start' onClick="CreateMultiplication()">Start</button>
+    <button id = 'Check' onClick="CheckResult()" style="display: none;">Check Result</button>
+    <div id="timer"></div>
     <div id = 'menu-container'>
-        <button id = 'menu-btn' onClick="ToggleMenu()">&#9776;</button>
+        <button id = 'menu-btn' onClick="ToggleMenu()" aria-label="Innstillinger">&#9776;</button>
         <div id = 'menu'>
             <div class = 'menu-row'>
                 Minutter:
                 <span class = 'stepper'>
-                    <button onClick="ChangeMinutes(-1)">-</button>
+                    <button onClick="ChangeMinutes(-1)" aria-label="Færre minutter">-</button>
                     <span class = 'stepper-value' id = 'minutes'>8</span>
-                    <button onClick="ChangeMinutes(1)">+</button>
+                    <button onClick="ChangeMinutes(1)" aria-label="Flere minutter">+</button>
                 </span>
             </div>
             <div class = 'menu-row'>
                 Oppgaver:
                 <span class = 'stepper'>
-                    <button onClick="ChangeExercises(-1)">-</button>
+                    <button onClick="ChangeExercises(-1)" aria-label="Færre oppgaver">-</button>
                     <span class = 'stepper-value' id = 'exercises'>70</span>
-                    <button onClick="ChangeExercises(1)">+</button>
+                    <button onClick="ChangeExercises(1)" aria-label="Flere oppgaver">+</button>
                 </span>
             </div>
         </div>
     </div>
-    <button id = 'Start' onClick="CreateMultiplication()">Start</button> 
-    <button id = 'Check' onClick="CheckResult()" style="display: none;">Check Result</button> 
+</header>
 
-<div >
-    <table id="demo">
-        
-    </table>
-</div>
-<div class = 'timer-result-div'>
-    <div id="timer"></div>
-    <div class = 'results'>
+<main>
+    <h1>Gangeprøver – øv på gangetabellen</h1>
+    <p class = 'intro'>Gratis gangeprøve for barn. Trykk <b>Start</b> og svar på så mange gangestykker du rekker. Velg tid og antall oppgaver i menyen &#9776;.</p>
+
+    <section class = 'results' aria-live="polite">
         Resultat:
         <div id = 'right-result'></div>
         <div id = 'wrong-result'></div>
         <div id = 'ros'></div>
+    </section>
 
-    </div>
-</div>
+    <table id="demo"></table>
+</main>
 
+<noscript>Denne siden trenger JavaScript for å fungere.</noscript>
 </body>
 </html>
