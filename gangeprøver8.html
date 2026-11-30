@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GangePrøver</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    button {
+        touch-action: manipulation;
+        min-width: 44px;
+        min-height: 44px;
+        cursor: pointer;
+    }
+    td {
+        font-size: 1em;
+        padding: 10px;
+        display: inline-block;
+        width: 120px;
+        
+    }
+    div {
+        width: 100%;
+        height: 100%;
+    }
+    input  {
+        width: 30px;
+    }
+    .timer-result-div{
+        padding: 10px;
+        width: 250px;
+        height: auto;
+        position: absolute;
+        top: 50px;
+        right: 0;
+    }
+    #timer {
+        border: solid 1px grey;
+        padding: 10px;
+        width: 200px;
+        height: 2rem;
+        text-align: center;
+        margin-left: auto;
+    }
+    .results {
+        height: 200px;
+        padding: 10px;
+        display: none;
+    }
+    #right-result {
+        padding-top: 10px;
+        padding-left: 10px;
+        color: green;
+        height: auto;
+    }
+    #wrong-result {
+        padding-top: 10px;
+        padding-left: 10px;
+        color: red;
+        height: auto;
+    }
+    #ros {
+        padding-top: 10px;
+        padding-left: 10px;
+
+    }
+    #menu-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: auto;
+        height: auto;
+        padding: 10px;
+        text-align: right;
+        z-index: 10;
+    }
+    #menu-btn {
+        font-size: 1.5em;
+        cursor: pointer;
+    }
+    #menu {
+        display: none;
+        width: auto;
+        height: auto;
+        border: solid 1px grey;
+        padding: 10px;
+        margin: 5px 0;
+        position: absolute;
+        right: 10px;
+        white-space: nowrap;
+        background: white;
+    }
+    .stepper button {
+        font-size: 1.2em;
+    }
+    .menu-row {
+        width: auto;
+        height: auto;
+        margin: 5px 0;
+    }
+    .stepper-value {
+        display: inline-block;
+        width: 30px;
+        text-align: center;
+    }
+</style>
+<script>
+    var list;
+    var n = 70;
+    var timer;
+    var isTimerActive = false;
+    var minutes = 8;
+    var minMinutes = 1;
+    var maxMinutes = 60;
+    var minExercises = 5;
+    var maxExercises = 70;
+    var exercisesStep = 5;
+
+function ToggleMenu() {
+    var menu = document.getElementById("menu");
+    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+}
+
+function Clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+}
+
+function ChangeMinutes(step) {
+    minutes = Clamp(minutes + step, minMinutes, maxMinutes);
+    document.getElementById("minutes").innerHTML = minutes;
+}
+
+function ChangeExercises(step) {
+    n = Clamp(n + step * exercisesStep, minExercises, maxExercises);
+    document.getElementById("exercises").innerHTML = n;
+}
+
+function SetMenuEnabled(enabled) {
+    var buttons = document.querySelectorAll(".stepper button");
+    for (let i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = !enabled;
+    }
+}
+
+function CreateMultiplication() {
+    CheckAndResetTable();
+    list = createTabelWithEquations();
+    list = Shuffle(list).slice(0, n);
+    //console.log(JSON.stringify(list));
+    var tbl = document.getElementById("demo");
+    m = 5; l = 0;
+    for (let i = 0; i < n/m; i++) {
+    const tr = tbl.insertRow();
+    for (let j = 0; j < m && l < n; j++) {
+        const td = tr.insertCell();
+
+        var input = document.createElement("input");
+        input.type = "text";
+
+        var listEl = list.at(l);
+        input.id = listEl.id;
+        var div = document.createElement('span');
+        var eq = listEl.number1 + " x " + listEl.number2 + " = ";
+        div.appendChild(document.createTextNode(eq));
+        td.appendChild(div);
+        td.appendChild(input);
+        l++;
+    }
+  }
+
+  HideStart();
+  StartTimer();
+}
+
+function CheckAndResetTable() {
+    var table = document.getElementById("demo");
+    var x = table.rows.length;
+    if (x > 0) {
+        for (let j = x-1; j >= 0; j--) { 
+            table.deleteRow(j);
+        }
+    }
+    document.getElementById('right-result').innerHTML = '';
+    document.getElementById('wrong-result').innerHTML = '';
+    document.getElementById('ros').innerHTML = "";
+    document.getElementsByClassName("results")[0].style.display = 'none';
+    if (isTimerActive) {
+        clearInterval(timer);
+        isTimerActive = false;
+    }
+    
+}
+
+function Shuffle(array) {
+    var i = array.length,
+        j = 0,
+        temp;
+    while (i--) {
+        j = Math.floor(Math.random() * (i+1));
+
+        temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+    return array;
+}
+
+function createTabelWithEquations() {
+    var min =  2, max = 8;
+    var listWithEq = [];
+    for (let i = min; i <= max; i++) {
+        for (let j = 1; j <= 10; j++) { 
+            listWithEq.push({
+                id: i.toString() + j.toString(),
+                number1: i,
+                number2: j,
+                multiplication: i * j,
+            });
+        }
+    }
+    return listWithEq;
+}
+
+function CheckResult() {
+    ShowStart();
+        var inputs = document.getElementsByTagName('input');
+        var wrong = 0;
+        var right = 0;
+    for (let i = 0; i < inputs.length; i++) {
+        var value = inputs[i].value;
+        var el = list.find(e => e.id == inputs[i].id);
+        if (value === el.multiplication.toString()) {
+            inputs[i].style.borderColor =  'green';
+            right++;
+        } else {
+            inputs[i].style.borderColor =  'red';
+            wrong++;
+        }
+    }
+    document.getElementsByClassName("results")[0].style.display = 'block';
+    document.getElementById('right-result').innerHTML = 'Riktig = '+ right;
+    document.getElementById('wrong-result').innerHTML = 'Ikke riktig = '+ wrong;
+    var ros; 
+    if (right >= n- 3) {
+        ros = 'Fantastisk! Du klarte det!';
+    } else if (right < n- 3 && right >=n - 10 ) {
+        ros = 'Bra jobba! Neste gang klarer du kanskje alle :)';
+    } else {
+        ros = 'Prøv gjerne igjen, du klarer det neste gang sikkert!';
+    }
+
+    var randomColor = Math.floor(Math.random()*16777215).toString(16);
+    document.getElementById('ros').innerHTML = ros;
+    document.getElementById('ros').style.color = "#" + randomColor;
+    DisableInputs();
+
+    isTimerActive = false;
+}
+
+function DisableInputs() {
+    var inputs = document.getElementsByTagName('input');
+    for (let i = 0; i < inputs.length; i++) {
+        inputs[i].disabled = true;
+    }
+}
+
+function HideStart() {
+    var startBtn = document.getElementById("Start");
+    startBtn.style.display = 'none';
+    var checkResultBtn = document.getElementById("Check");
+    checkResultBtn.style.display = 'block';
+    SetMenuEnabled(false);
+}
+function ShowStart() {
+    var startBtn = document.getElementById("Start");
+    startBtn.style.display = 'block';
+    var checkResultBtn = document.getElementById("Check");
+    checkResultBtn.style.display = 'none';
+    SetMenuEnabled(true);
+}
+
+function StartTimer() {
+    // var mins = 8;
+    // isTimerActive = true;
+    
+    // timer = setInterval(function() {
+    // var d = new Date(); //get current time
+    // var seconds = d.getMinutes() * 60 + d.getSeconds(); //convet current mm:ss to seconds for easier caculation, we don't care hours.
+    // var eightMins = 60 * mins; 
+    // var timeleft = eightMins - seconds % eightMins; // let's say now is 01:30, then current seconds is 60+30 = 90. And 90%300 = 90, finally 300-90 = 210. That's the time left!
+    // //console.log('time left = '+ timeleft);
+    // if (timeleft <= 1 || !isTimerActive) {
+    //     clearInterval(timer);
+    //     document.getElementById("timer").innerHTML = "Timer utløpt";
+    //     isTimerActive = false;
+    //     seconds = 0;
+    //     eightMins = 0;
+    //     timeleft = 0;
+    //     d = null;
+    //     //d = Date.now() + 1000;
+    //     CheckResult();
+
+    // } else {
+    //     document.getElementById('timer').innerHTML = parseInt(timeleft / 60) + ':' + timeleft % 60;
+    // }
+    // }, 500);
+
+    clearInterval(timer);
+    isTimerActive = true;
+    const t = new Date();
+    var seconds = minutes * 60;
+    const end = t.getTime() + seconds * 1000;
+    //displayTimerLeft(seconds);
+        
+    timer = setInterval(() => {
+        if (isTimerActive) {
+        const remainSeconds = Math.round((end - t.getTime()) / 1000);
+        if (remainSeconds < 0) {
+            clearInterval(timer);
+            isTimerActive = false;
+            CheckResult();
+            return;
+        }
+        displayTimerLeft(remainSeconds);
+        t.setSeconds(t.getSeconds() + 1);
+        } else {
+            document.getElementById("timer").innerHTML = "Timer utløpt";
+        }
+    }, 1000);
+}
+
+function displayTimerLeft(timeleft) {
+    document.getElementById('timer').innerHTML = parseInt(timeleft / 60) + ':' + timeleft % 60;
+}
+
+</script>
+
+</head>
+<body >
+    <div id = 'menu-container'>
+        <button id = 'menu-btn' onClick="ToggleMenu()">&#9776;</button>
+        <div id = 'menu'>
+            <div class = 'menu-row'>
+                Minutter:
+                <span class = 'stepper'>
+                    <button onClick="ChangeMinutes(-1)">-</button>
+                    <span class = 'stepper-value' id = 'minutes'>8</span>
+                    <button onClick="ChangeMinutes(1)">+</button>
+                </span>
+            </div>
+            <div class = 'menu-row'>
+                Oppgaver:
+                <span class = 'stepper'>
+                    <button onClick="ChangeExercises(-1)">-</button>
+                    <span class = 'stepper-value' id = 'exercises'>70</span>
+                    <button onClick="ChangeExercises(1)">+</button>
+                </span>
+            </div>
+        </div>
+    </div>
+    <button id = 'Start' onClick="CreateMultiplication()">Start</button> 
+    <button id = 'Check' onClick="CheckResult()" style="display: none;">Check Result</button> 
+
+<div >
+    <table id="demo">
+        
+    </table>
+</div>
+<div class = 'timer-result-div'>
+    <div id="timer"></div>
+    <div class = 'results'>
+        Resultat:
+        <div id = 'right-result'></div>
+        <div id = 'wrong-result'></div>
+        <div id = 'ros'></div>
+
+    </div>
+</div>
+
+</body>
+</html>
