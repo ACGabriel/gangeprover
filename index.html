@@ -209,7 +209,7 @@
     var minMinutes = 1;
     var maxMinutes = 60;
     var minExercises = 5;
-    var maxExercises = 80;
+    var maxExercises = 200;
     var exercisesStep = 5;
 
 function ToggleMenu() {
@@ -240,8 +240,11 @@ function SetMenuEnabled(enabled) {
 
 function CreateMultiplication() {
     CheckAndResetTable();
-    list = createTabelWithEquations();
-    list = Shuffle(list).slice(0, n);
+    list = [];
+    while (list.length < n) {
+        list = list.concat(Shuffle(createTabelWithEquations()));
+    }
+    list = list.slice(0, n);
     //console.log(JSON.stringify(list));
     var tbl = document.getElementById("demo");
     m = 5; l = 0;
@@ -256,7 +259,7 @@ function CreateMultiplication() {
         input.autocomplete = "off";
 
         var listEl = list.at(l);
-        input.id = listEl.id;
+        input.id = 'q' + l;
         var div = document.createElement('span');
         var eq = listEl.number1 + " x " + listEl.number2 + " = ";
         div.appendChild(document.createTextNode(eq));
@@ -326,7 +329,7 @@ function CheckResult() {
         var right = 0;
     for (let i = 0; i < inputs.length; i++) {
         var value = inputs[i].value;
-        var el = list.find(e => e.id == inputs[i].id);
+        var el = list[parseInt(inputs[i].id.substring(1), 10)];
         if (value === el.multiplication.toString()) {
             inputs[i].style.borderColor =  'green';
             right++;
@@ -347,9 +350,7 @@ function CheckResult() {
         ros = 'Prøv gjerne igjen, du klarer det neste gang sikkert!';
     }
 
-    var randomColor = Math.floor(Math.random()*16777215).toString(16);
     document.getElementById('ros').innerHTML = ros;
-    document.getElementById('ros').style.color = "#" + randomColor;
     DisableInputs();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -406,26 +407,28 @@ function StartTimer() {
 
     clearInterval(timer);
     isTimerActive = true;
-    const t = new Date();
-    var seconds = minutes * 60;
-    const end = t.getTime() + seconds * 1000;
-    //displayTimerLeft(seconds);
-        
-    timer = setInterval(() => {
-        if (isTimerActive) {
-        const remainSeconds = Math.round((end - t.getTime()) / 1000);
-        if (remainSeconds < 0) {
+    const end = Date.now() + minutes * 60 * 1000;
+
+    function tick() {
+        if (!isTimerActive) {
+            clearInterval(timer);
+            document.getElementById("timer").innerHTML = "Timer utløpt";
+            return;
+        }
+        const remainSeconds = Math.round((end - Date.now()) / 1000);
+        if (remainSeconds <= 0) {
             clearInterval(timer);
             isTimerActive = false;
+            displayTimerLeft(0);
             CheckResult();
             return;
         }
         displayTimerLeft(remainSeconds);
-        t.setSeconds(t.getSeconds() + 1);
-        } else {
-            document.getElementById("timer").innerHTML = "Timer utløpt";
-        }
-    }, 1000);
+    }
+
+    tick();
+    timer = setInterval(tick, 1000);
+    document.onvisibilitychange = tick;
 }
 
 function displayTimerLeft(timeleft) {
