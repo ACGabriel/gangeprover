@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gangeprøver – øv på gangetabellen gratis | reichenberg.no</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
 <meta name="description" content="Gratis gangeprøve på nett for barn. Øv på gangetabellen (2- til 9-gangen) med tidtaker, velg antall oppgaver og minutter, og se resultatet med en gang.">
 <meta name="keywords" content="gangeprøve, gangetabellen, gangetabell, ganging, matte, multiplikasjon, øve, barn, skole, barneskole">
 <meta name="robots" content="index, follow">
@@ -88,6 +89,10 @@
     }
     #timer:empty {
         display: none;
+    }
+    #timer.stopped {
+        background: #e0e0e0;
+        color: #666;
     }
     #menu-container {
         position: relative;
@@ -202,7 +207,7 @@
 </style>
 <script>
     var list;
-    var n = 70;
+    var n = 100;
     var timer;
     var isTimerActive = false;
     var minutes = 8;
@@ -323,6 +328,8 @@ function createTabelWithEquations() {
 }
 
 function CheckResult() {
+    clearInterval(timer);
+    document.getElementById("timer").classList.add('stopped');
     ShowStart();
         var inputs = document.getElementsByTagName('input');
         var wrong = 0;
@@ -407,19 +414,19 @@ function StartTimer() {
 
     clearInterval(timer);
     isTimerActive = true;
+    document.getElementById("timer").classList.remove('stopped');
     const end = Date.now() + minutes * 60 * 1000;
 
     function tick() {
         if (!isTimerActive) {
             clearInterval(timer);
-            document.getElementById("timer").innerHTML = "Timer utløpt";
             return;
         }
         const remainSeconds = Math.round((end - Date.now()) / 1000);
         if (remainSeconds <= 0) {
             clearInterval(timer);
             isTimerActive = false;
-            displayTimerLeft(0);
+            document.getElementById("timer").innerHTML = "Timer utløpt";
             CheckResult();
             return;
         }
@@ -442,7 +449,7 @@ function displayTimerLeft(timeleft) {
 <body>
 <header>
     <button id = 'Start' onClick="CreateMultiplication()">Start</button>
-    <button id = 'Check' onClick="CheckResult()" style="display: none;">Check Result</button>
+    <button id = 'Check' onClick="CheckResult()" style="display: none;">Sjekk svar</button>
     <div id="timer"></div>
     <div id = 'menu-container'>
         <button id = 'menu-btn' onClick="ToggleMenu()" aria-label="Innstillinger">&#9776;</button>
@@ -459,7 +466,7 @@ function displayTimerLeft(timeleft) {
                 Oppgaver:
                 <span class = 'stepper'>
                     <button onClick="ChangeExercises(-1)" aria-label="Færre oppgaver">-</button>
-                    <span class = 'stepper-value' id = 'exercises'>70</span>
+                    <span class = 'stepper-value' id = 'exercises'>100</span>
                     <button onClick="ChangeExercises(1)" aria-label="Flere oppgaver">+</button>
                 </span>
             </div>
