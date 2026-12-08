@@ -286,6 +286,7 @@
             input.type = "text";
             input.inputMode = "numeric";
             input.autocomplete = "off";
+            input.addEventListener("keydown", OnAnswerKeyDown);
 
             var listEl = list.at(l);
             input.id = "q" + l;
@@ -300,6 +301,19 @@
 
         HideStart();
         StartTimer();
+        FocusInput(0);
+      }
+
+      function FocusInput(i) {
+        var el = document.getElementById("q" + i);
+        if (el) el.focus();
+      }
+
+      function OnAnswerKeyDown(e) {
+        if (e.key === "Backspace" && this.value === "") {
+          e.preventDefault();
+          FocusInput(parseInt(this.id.substring(1), 10) - 1);
+        }
       }
 
       function CheckAndResetTable() {
