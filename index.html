@@ -249,6 +249,9 @@
       var minExercises = 5;
       var maxExercises = 200;
       var exercisesStep = 5;
+      var maxTable = 9;
+      var minMaxTable = 5;
+      var maxMaxTable = 20;
 
       function ToggleMenu() {
         var menu = document.getElementById("menu");
@@ -267,6 +270,11 @@
       function ChangeExercises(step) {
         n = Clamp(n + step * exercisesStep, minExercises, maxExercises);
         document.getElementById("exercises").innerHTML = n;
+      }
+
+      function ChangeMaxTable(step) {
+        maxTable = Clamp(maxTable + step, minMaxTable, maxMaxTable);
+        document.getElementById("max-table").innerHTML = maxTable;
       }
 
       function SetMenuEnabled(enabled) {
@@ -360,7 +368,7 @@
 
       function createTabelWithEquations() {
         var min = 2,
-          max = 9;
+          max = maxTable;
         var listWithEq = [];
         for (let i = min; i <= max; i++) {
           for (let j = 0; j <= 10; j++) {
@@ -501,6 +509,18 @@
               </button>
               <span class="stepper-value" id="exercises">100</span>
               <button onClick="ChangeExercises(1)" aria-label="Flere oppgaver">
+                +
+              </button>
+            </span>
+          </div>
+          <div class="menu-row">
+            Til gangen:
+            <span class="stepper">
+              <button onClick="ChangeMaxTable(-1)" aria-label="Lavere gangetabell">
+                -
+              </button>
+              <span class="stepper-value" id="max-table">9</span>
+              <button onClick="ChangeMaxTable(1)" aria-label="Høyere gangetabell">
                 +
               </button>
             </span>
